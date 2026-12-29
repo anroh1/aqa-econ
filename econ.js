@@ -93,16 +93,11 @@ const setSync=x=>{const e=$('#ec-sync');if(e)e.textContent=x};
 function toast(x){const t=$('#ec-toast');if(!t)return;t.textContent=x;t.hidden=false;clearTimeout(toast.t);toast.t=setTimeout(()=>t.hidden=true,5000)}
 function gate(msg){let g=$('#ec-gate');if(!g){document.body.insertAdjacentHTML('beforeend','<div id="ec-gate" class="ec-gate"></div>');g=$('#ec-gate')}
  g.innerHTML=`<div class="ec-gbox"><h2>AQA Economics</h2>${msg}</div>`;return g}
-function signIn(note=''){const g=gate(`<p>Sign in with your email. We'll send you a sign-in email.</p>${note}
- <form id="ec-sf"><input type="email" id="ec-em" required placeholder="you@example.com" autocomplete="email"><button class="btn go">Email me</button></form><p class="note" id="ec-sm" role="status"></p>
- <form id="ec-cf" hidden><input id="ec-code" required placeholder="Code from the email" autocomplete="one-time-code" autocapitalize="off" aria-label="Code from the email"><button class="btn go">Sign in</button></form>`);
- // a Home Screen app doesn't share Safari's sign-in, so the emailed code (or the pasted link) can be entered here
- $('#ec-cf').onsubmit=async e=>{e.preventDefault();const x=$('#ec-code').value.trim(),em=$('#ec-em').value.trim();let q;
-  try{const u=new URL(x);q={token_hash:u.searchParams.get('token_hash')||u.searchParams.get('token')||'',type:u.searchParams.get('type')||'magiclink'}}catch(_){q={email:em,token:x.replace(/\s/g,''),type:'email'}}
-  $('#ec-sm').textContent='Signing in…';const {error}=await sb.auth.verifyOtp(q);if(error)$('#ec-sm').textContent='Could not sign in: '+error.message;else location.reload()};
- $('#ec-sf').onsubmit=async e=>{e.preventDefault();const em=$('#ec-em').value.trim();$('#ec-sm').textContent='Sending…';
-  const {error}=await sb.auth.signInWithOtp({email:em,options:{emailRedirectTo:location.origin+location.pathname}});
-  $('#ec-sm').textContent=error?'Could not send: '+error.message:'Check your inbox.';if(!error)$('#ec-cf').hidden=false}}
+function signIn(note=''){gate(`<p>Sign in</p>${note}
+ <form id="ec-sf"><input type="email" id="ec-em" required placeholder="Email" aria-label="Email" autocomplete="username"><input type="password" id="ec-pw" required placeholder="Password" aria-label="Password" autocomplete="current-password"><button class="btn go">Sign in</button></form><p class="note" id="ec-sm" role="status"></p>`);
+ $('#ec-sf').onsubmit=async e=>{e.preventDefault();$('#ec-sm').textContent='Signing in…';
+  const {error}=await sb.auth.signInWithPassword({email:$('#ec-em').value.trim(),password:$('#ec-pw').value});
+  if(error)$('#ec-sm').textContent=error.code==='invalid_credentials'?'Wrong email or password.':'Could not sign in: '+error.message;else location.reload()}}
 
 async function boot(){
  if(!LIVE){try{role=localStorage.getItem(LKEY+'-role')||'tutor'}catch(e){role='tutor'}await loadAll();readyRes();return}
